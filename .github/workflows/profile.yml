@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: [.github/workflows/profile.yml]
+    paths: [.github/workflows/profile.yml, ".github/profile/**"]
 
 concurrency: profile-images
 
@@ -15,58 +15,37 @@ permissions:
 
 jobs:
   generate:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    env:
-      CARD_STYLE: theme_dark=dracula&title_color_light=a33571&text_color_light=402e41&bg_color_light=fff0fa&hide_border=true&border_radius=12&disable_animations=true
     steps:
-      - name: Generate trophies
-        uses: ryo-ma/github-profile-trophy@43736b50a82fca73c8df1c81abb40aa03519975c
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          username: ${{ github.repository_owner }}
-          token: ${{ github.token }}
-          theme: dark_lover
-          output_path: dist/trophies.svg
+          persist-credentials: false
 
-      - name: Arrange trophies in four columns for narrow screens
-        shell: python
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+
+      - name: Collect public and private totals from GitHub
+        env:
+          GH_TOKEN: ${{ secrets.GH_TOKEN }}
+        run: node .github/profile/collect.mjs "$RUNNER_TEMP/profile.json"
+
+      # Load third-party renderers only after the token is out of scope.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ryo-ma/github-profile-trophy
+          ref: 43736b50a82fca73c8df1c81abb40aa03519975c
+          path: .github/profile/trophy
+          persist-credentials: false
+
+      - name: Render cards and trophies from totals
+        working-directory: .github/profile
         run: |
-          import math
-          import xml.etree.ElementTree as ET
-
-          ET.register_namespace("", "http://www.w3.org/2000/svg")
-          card = ET.parse("dist/trophies.svg")
-          root = card.getroot()
-          panels = root.findall("{*}svg")
-          size = int(root.attrib["height"])
-          spacing = int(panels[1].attrib["x"])
-          columns = 4
-          rows = math.ceil(len(panels) / columns)
-          for index, panel in enumerate(panels):
-              panel.set("x", str(index % columns * spacing))
-              panel.set("y", str(index // columns * spacing))
-          width = size + (columns - 1) * spacing
-          height = size + (rows - 1) * spacing
-          root.attrib.update(width=str(width), height=str(height), viewBox=f"0 0 {width} {height}")
-          card.write("dist/trophies-compact.svg", encoding="utf-8")
-
-      - name: Generate GitHub stats
-        uses: stats-organization/github-readme-stats-action@e867442cca6115477f84d4b8c37dc6f340df6dbe # v2
-        with:
-          card: stats
-          options: ${{ env.CARD_STYLE }}&custom_title=GitHub+Activity&show_icons=true&icon_color_light=c45a24&hide_rank=true&hide=commits,contribs,stars&show=contributions,prs_merged&number_format=long&card_width=350&line_height=34
-          core_version: "2.3.1"
-          path: dist/stats.svg
-          fail_on_error: true
-
-      - name: Generate top languages
-        uses: stats-organization/github-readme-stats-action@e867442cca6115477f84d4b8c37dc6f340df6dbe # v2
-        with:
-          card: top-langs
-          options: ${{ env.CARD_STYLE }}&layout=donut
-          core_version: "2.3.1"
-          path: dist/top-langs.svg
-          fail_on_error: true
+          npm install --prefix . --no-save --no-package-lock --ignore-scripts --no-fund --no-audit @stats-organization/github-readme-stats-core@2.3.1 tsx@4.21.0
+          node render.cjs "$RUNNER_TEMP/profile.json" "$GITHUB_WORKSPACE/dist"
 
       - name: Generate contribution snake
         uses: Platane/snk/svg-only@d8f6715049803e982ee5ff501b6b9b7d5deeb09b # v3.5.0
