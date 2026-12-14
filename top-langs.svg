@@ -62,6 +62,15 @@
     .progress-background { fill: #ddd; }
     
           
+          @media (prefers-color-scheme: dark) {
+            .header { fill: #ff6e96; }
+            .card-bg { fill: #282a36; stroke: #e4e2e2; }
+            
+      .stat { fill: #f8f8f2; }
+      .lang-name { fill: #f8f8f2; }
+      .progress-background { fill: #ddd; }
+    
+          }
 
           
       /* Animations */
@@ -82,7 +91,7 @@
         }
       }
     
-          
+          * { animation-duration: 0s !important; animation-delay: 0s !important; }
         </style>
 
         
