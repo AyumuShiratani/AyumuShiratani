@@ -18,7 +18,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:
-      CARD_STYLE: title_color=a33571&text_color=402e41&bg_color=fff0fa&hide_border=true&border_radius=12
+      CARD_STYLE: theme_dark=dracula&title_color_light=a33571&text_color_light=402e41&bg_color_light=fff0fa&hide_border=true&border_radius=12&disable_animations=true
     steps:
       - name: Generate trophies
         uses: ryo-ma/github-profile-trophy@43736b50a82fca73c8df1c81abb40aa03519975c
@@ -28,11 +28,34 @@ jobs:
           theme: dark_lover
           output_path: dist/trophies.svg
 
+      - name: Arrange trophies in four columns for narrow screens
+        shell: python
+        run: |
+          import math
+          import xml.etree.ElementTree as ET
+
+          ET.register_namespace("", "http://www.w3.org/2000/svg")
+          card = ET.parse("dist/trophies.svg")
+          root = card.getroot()
+          panels = root.findall("{*}svg")
+          size = int(root.attrib["height"])
+          spacing = int(panels[1].attrib["x"])
+          columns = 4
+          rows = math.ceil(len(panels) / columns)
+          for index, panel in enumerate(panels):
+              panel.set("x", str(index % columns * spacing))
+              panel.set("y", str(index // columns * spacing))
+          width = size + (columns - 1) * spacing
+          height = size + (rows - 1) * spacing
+          root.attrib.update(width=str(width), height=str(height), viewBox=f"0 0 {width} {height}")
+          card.write("dist/trophies-compact.svg", encoding="utf-8")
+
       - name: Generate GitHub stats
         uses: stats-organization/github-readme-stats-action@e867442cca6115477f84d4b8c37dc6f340df6dbe # v2
         with:
           card: stats
-          options: ${{ env.CARD_STYLE }}&show_icons=true&icon_color=c45a24
+          options: ${{ env.CARD_STYLE }}&custom_title=GitHub+Activity&show_icons=true&icon_color_light=c45a24&hide_rank=true&hide=commits,contribs,stars&show=contributions,prs_merged&number_format=long&card_width=350&line_height=34
+          core_version: "2.3.1"
           path: dist/stats.svg
           fail_on_error: true
 
@@ -41,6 +64,7 @@ jobs:
         with:
           card: top-langs
           options: ${{ env.CARD_STYLE }}&layout=donut
+          core_version: "2.3.1"
           path: dist/top-langs.svg
           fail_on_error: true
 
@@ -75,7 +99,7 @@ jobs:
 
       - name: Update output branch
         run: |
-          git add -- trophies.svg stats.svg top-langs.svg github-snake.svg github-snake-dark.svg
+          git add -- trophies.svg trophies-compact.svg stats.svg top-langs.svg github-snake.svg github-snake-dark.svg
           git diff --cached --quiet && exit 0
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
