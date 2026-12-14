@@ -8,8 +8,8 @@
         role="img"
         aria-labelledby="descId"
       >
-        <title id="titleId">GitHub Activity, Rank: C</title>
-        <desc id="descId">Total Contributions: 2202, Total PRs: 31, Total PRs Merged: 25, Total Issues: 13</desc>
+        <title id="titleId">GitHub Activity, Rank: B+</title>
+        <desc id="descId">Total Contributions: 2200, Total PRs: 434, Total PRs Merged: 409, Total Issues: 75</desc>
         <style>
           .header {
             font: 600 18px 'Segoe UI', Ubuntu, Sans-Serif;
@@ -73,7 +73,7 @@
         stroke-dashoffset: 251.32741228718345;
       }
       to {
-        stroke-dashoffset: 220.6742091176562;
+        stroke-dashoffset: 106.62685885429548;
       }
     }
   
@@ -135,7 +135,7 @@
         stroke-dashoffset: 251.32741228718345;
       }
       to {
-        stroke-dashoffset: 220.6742091176562;
+        stroke-dashoffset: 106.62685885429548;
       }
     }
   
@@ -220,7 +220,7 @@
         x="224.01"
         y="12.5"
         data-testid="contributions"
-      >2202</text>
+      >2200</text>
     </g>
   </g><g transform="translate(0, 34)">
     <g class="stagger" style="animation-delay: 600ms" transform="translate(25, 0)">
@@ -235,7 +235,7 @@
         x="224.01"
         y="12.5"
         data-testid="prs"
-      >31</text>
+      >434</text>
     </g>
   </g><g transform="translate(0, 68)">
     <g class="stagger" style="animation-delay: 750ms" transform="translate(25, 0)">
@@ -250,7 +250,7 @@
         x="224.01"
         y="12.5"
         data-testid="prs_merged"
-      >25</text>
+      >409</text>
     </g>
   </g><g transform="translate(0, 102)">
     <g class="stagger" style="animation-delay: 900ms" transform="translate(25, 0)">
@@ -265,7 +265,7 @@
         x="224.01"
         y="12.5"
         data-testid="issues"
-      >13</text>
+      >75</text>
     </g>
   </g>
     </svg>
