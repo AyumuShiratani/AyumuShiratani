@@ -3,6 +3,7 @@ const { join } = require("node:path");
 require("tsx/cjs");
 const { Card } = require("./trophy/src/card.ts");
 const { COLORS } = require("./trophy/src/theme.ts");
+const { TrophyList } = require("./trophy/src/trophy_list.ts");
 const { calculateRank } = require("./node_modules/@stats-organization/github-readme-stats-core/build/calculateRank.js");
 const { renderStatsCard } = require("./node_modules/@stats-organization/github-readme-stats-core/build/cards/stats.js");
 const { renderTopLanguages } = require("./node_modules/@stats-organization/github-readme-stats-core/build/cards/top-languages.js");
@@ -31,7 +32,9 @@ save("stats.svg", renderStatsCard({ ...stats, name: process.env.GITHUB_REPOSITOR
   hide_rank: true, hide: ["commits", "contribs", "stars"], show: ["contributions", "prs_merged"],
   number_format: "long", card_width: 350, line_height: 34,
 }));
-save("top-langs.svg", renderTopLanguages(languages, { ...style, layout: "donut" }));
+save("top-langs.svg", renderTopLanguages(languages, {
+  ...style, layout: "donut", langs_count: 5, custom_title: "Top 5 Languages",
+}));
 
 const created = new Date(stats.createdAt);
 const age = Date.now() - created.getTime();
@@ -46,7 +49,10 @@ const trophies = {
   ogAccount: Number(created.getUTCFullYear() <= 2008),
   joined2020: Number(created.getUTCFullYear() === 2020),
 };
-for (const [filename, columns] of [["trophies.svg", -1], ["trophies-compact.svg", 4]]) {
+const visible = new TrophyList(trophies);
+visible.filterByHidden();
+const compactColumns = visible.length % 4 === 1 ? 3 : 4;
+for (const [filename, columns] of [["trophies.svg", -1], ["trophies-compact.svg", compactColumns]]) {
   const card = new Card([], [], columns, 10, 115, 10, 10, false, false);
   save(filename, card.render(trophies, COLORS.dark_lover));
 }
