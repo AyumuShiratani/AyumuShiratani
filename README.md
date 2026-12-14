@@ -2,7 +2,7 @@
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/AyumuShiratani/AyumuShiratani/output/stats.svg" alt="GitHub contributions, pull requests and issues" width="390">
-  <img src="https://raw.githubusercontent.com/AyumuShiratani/AyumuShiratani/output/top-langs.svg" alt="Most used languages across personal and shared projects" width="390">
+  <img src="https://raw.githubusercontent.com/AyumuShiratani/AyumuShiratani/output/top-langs.svg" alt="Top five languages by nonblank source lines last changed by AyumuShiratani" width="390">
 </p>
 
 <p align="center">

@@ -17,7 +17,7 @@ jobs:
   generate:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -28,7 +28,10 @@ jobs:
           node-version: 24
           package-manager-cache: false
 
-      - name: Collect public and private totals from GitHub
+      - name: Test source attribution on synthetic data
+        run: python3 -B -m unittest discover -s .github/profile
+
+      - name: Collect profile totals and count attributed lines
         env:
           GH_TOKEN: ${{ secrets.GH_TOKEN }}
         run: node .github/profile/collect.mjs "$RUNNER_TEMP/profile.json"

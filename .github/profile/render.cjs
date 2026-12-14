@@ -7,6 +7,7 @@ const { TrophyList } = require("./trophy/src/trophy_list.ts");
 const { calculateRank } = require("./node_modules/@stats-organization/github-readme-stats-core/build/calculateRank.js");
 const { renderStatsCard } = require("./node_modules/@stats-organization/github-readme-stats-core/build/cards/stats.js");
 const { renderTopLanguages } = require("./node_modules/@stats-organization/github-readme-stats-core/build/cards/top-languages.js");
+const { getLanguageColor } = require("./node_modules/@stats-organization/github-readme-stats-core/build/common/languageColors.js");
 
 const { stats, languages } = JSON.parse(readFileSync(process.argv[2], "utf8"));
 const output = process.argv[3];
@@ -32,8 +33,11 @@ save("stats.svg", renderStatsCard({ ...stats, name: process.env.GITHUB_REPOSITOR
   hide_rank: true, hide: ["commits", "contribs", "stars"], show: ["contributions", "prs_merged"],
   number_format: "long", card_width: 350, line_height: 34,
 }));
-save("top-langs.svg", renderTopLanguages(languages, {
-  ...style, layout: "donut", langs_count: 5, custom_title: "Top 5 Languages",
+const byLines = Object.entries(languages).map(([name, size]) => ({
+  name, size, color: getLanguageColor(name),
+}));
+save("top-langs.svg", renderTopLanguages(byLines, {
+  ...style, layout: "donut", langs_count: 5, custom_title: "Top 5 Languages by Line Count",
 }));
 
 const created = new Date(stats.createdAt);
