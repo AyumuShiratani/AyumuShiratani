@@ -32,6 +32,7 @@ const { viewer: user } = await query(`{
       contributionYears
       totalCommitContributions
       totalPullRequestReviewContributions
+      contributionCalendar { weeks { contributionDays { date weekday contributionLevel } } }
     }
   }
 }`);
@@ -48,6 +49,15 @@ const { viewer: calendars } = await query(`{ viewer { ${years.join("\n")} } }`);
 const totalContributions = Object.values(calendars).reduce(
   (sum, year) => sum + year.contributionCalendar.totalContributions, 0
 );
+
+// Pass on the level that GitHub shows for each day, not the count behind it.
+const levels = ["NONE", "FIRST_QUARTILE", "SECOND_QUARTILE", "THIRD_QUARTILE", "FOURTH_QUARTILE"];
+const calendar = user.contributionsCollection.contributionCalendar.weeks.map(week =>
+  week.contributionDays.map(({ date, weekday, contributionLevel }) => {
+    const level = levels.indexOf(contributionLevel);
+    if (level < 0) throw new Error("Unknown contribution level.");
+    return { date, weekday, level };
+  }));
 
 // Pin both the paginated author lookup and blame to the same default-branch revision.
 async function authoredCommits(commit) {
@@ -138,4 +148,4 @@ const stats = {
   totalOrganizations: user.organizations.totalCount,
   createdAt: user.createdAt,
 };
-await writeFile(process.argv[2], JSON.stringify({ stats, languages }), { mode: 0o600 });
+await writeFile(process.argv[2], JSON.stringify({ stats, languages, calendar }), { mode: 0o600 });
