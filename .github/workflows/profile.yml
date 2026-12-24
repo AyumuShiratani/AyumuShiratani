@@ -31,12 +31,15 @@ jobs:
       - name: Test source attribution on synthetic data
         run: python3 -B -m unittest discover -s .github/profile
 
+      - name: Test the rabbit's route on synthetic calendars
+        run: node --test .github/profile/test_route.cjs
+
       - name: Collect profile totals and count attributed lines
         env:
           GH_TOKEN: ${{ secrets.GH_TOKEN }}
         run: node .github/profile/collect.mjs "$RUNNER_TEMP/profile.json"
 
-      # Load third-party renderers only after the token is out of scope.
+      # Load third-party code only after the token is out of scope.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: ryo-ma/github-profile-trophy
@@ -44,19 +47,11 @@ jobs:
           path: .github/profile/trophy
           persist-credentials: false
 
-      - name: Render cards and trophies from totals
+      - name: Render the profile images from totals
         working-directory: .github/profile
         run: |
-          npm install --prefix . --no-save --no-package-lock --ignore-scripts --no-fund --no-audit @stats-organization/github-readme-stats-core@2.3.1 tsx@4.21.0
+          npm install --prefix . --no-save --no-package-lock --ignore-scripts --no-fund --no-audit tsx@4.21.0
           node render.cjs "$RUNNER_TEMP/profile.json" "$GITHUB_WORKSPACE/dist"
-
-      - name: Generate contribution snake
-        uses: Platane/snk/svg-only@d8f6715049803e982ee5ff501b6b9b7d5deeb09b # v3.5.0
-        with:
-          github_user_name: ${{ github.repository_owner }}
-          outputs: |
-            dist/github-snake.svg
-            dist/github-snake-dark.svg?palette=github-dark
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -81,7 +76,7 @@ jobs:
 
       - name: Update output branch
         run: |
-          git add -- trophies.svg trophies-compact.svg stats.svg top-langs.svg github-snake.svg github-snake-dark.svg
+          git add -- profile.svg profile-compact.svg
           git diff --cached --quiet && exit 0
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
